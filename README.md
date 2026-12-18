@@ -14,4 +14,80 @@ mvn quarkus:dev
 ```
 Tras esto, Quarkus buscará si el servicio Docker está presente, de ser así levantará un contenedor con PostgreSQL.
 
+# Comandos para probar los servicios
 
+## Para microservicio Inventario
+
+### Registro de productos
+```bash
+curl -i -X POST http://localhost:8085/api/v1/inventario \
+  -H "Content-Type: application/json" \
+  -d '{"sku":"PROD-001","nombre":"Teclado Mecánico","stock":50}'
+
+```
+```bash
+curl -i -X POST http://localhost:8085/api/v1/inventario \
+  -H "Content-Type: application/json" \
+  -d '{"sku":"PROD-002","nombre": "Mouse Inalámbrico Logitech","stock":120}'
+
+```
+```bash
+curl -i -X POST http://localhost:8085/api/v1/inventario \
+  -H "Content-Type: application/json" \
+  -d '{"sku":"PROD-003","nombre":"Monitor LED 24 pulgadas","stock":35}'
+
+```
+
+### Probando petición GET
+```bash
+curl -i http://localhost:8085/api/v1/inventario/PROD-002/disponible?cantidad=4
+```
+## Para microservicio Pedido
+
+### Registro de pedidos
+```bash
+curl -i -X POST http://localhost:8086/api/v1/pedidos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sku": "PROD-001",
+    "cantidad": 2,
+    "fechaCreacion": "2026-12-18T10:30:00"
+  }'
+
+```
+```bash
+curl -i -X POST http://localhost:8086/api/v1/pedidos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sku": "PROD-002",
+    "cantidad": 5,
+    "fechaCreacion": "2026-12-18T11:45:00"
+  }'
+
+```
+```bash
+curl -i -X POST http://localhost:8086/api/v1/pedidos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sku": "PROD-003",
+    "cantidad": 1,
+    "fechaCreacion": "2026-12-18T14:20:00"
+  }'
+
+```
+
+# Para pruebas unitarias
+Se agrega la dependencia de Mockito manualmente en el pom.xml
+```xml
+<!-- Source: https://mvnrepository.com/artifact/io.quarkus/quarkus-junit-mockito -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit-mockito</artifactId>
+            <version>4.0.2.1</version>
+            <scope>test</scope>
+        </dependency>
+```
+Se ejecutan los tests con
+```bash
+mvn quarkus:test
+```
