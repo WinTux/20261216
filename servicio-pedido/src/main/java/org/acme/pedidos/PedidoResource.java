@@ -2,6 +2,7 @@ package org.acme.pedidos;
 
 import java.time.LocalDateTime;
 
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -16,9 +17,16 @@ import jakarta.ws.rs.core.Response;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class PedidoResource {
+    @Inject
+    PedidoService pedidoService;
+
     @POST
     @Transactional
     public Response crearPedido(Pedido pedido) {
+        if(!pedidoService.verificarDisponibilidad(pedido.sku, pedido.cantidad)){
+            return Response.status(Response.Status.CONFLICT)
+            .entity("Stock insuficiente o servicio-inventario no disponible.").build();
+        }
         pedido.fechaCreacion = LocalDateTime.now();
         pedido.persist();
         return Response.status(Response.Status.CREATED).entity(pedido).build();

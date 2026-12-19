@@ -16,8 +16,7 @@ public class PedidoService {
     @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.75, delay = 5000)
     @Fallback(fallbackMethod = "verificarDisponibilidadFallback")
     public boolean verificarDisponibilidad(String sku, int cantidad) {
-        InventarioClient.Disponibilidad disponibilidad = inventarioClient.consultarDisponibilidad(sku, cantidad);
-        return disponibilidad.disponible();
+        return inventarioClient.consultarDisponibilidad(sku, cantidad).disponible();
     }
 
     public boolean verificarDisponibilidadFallback(String sku, int cantidad) {
