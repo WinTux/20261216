@@ -2,6 +2,7 @@ package org.acme.pedidos;
 
 import java.time.LocalDateTime;
 
+import io.quarkus.logging.Log;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
@@ -29,6 +30,7 @@ public class PedidoResource {
         }
         pedido.fechaCreacion = LocalDateTime.now();
         pedido.persist();
+        Log.infof("Pedido creado sku=%s cantidad=%d", pedido.sku, pedido.cantidad);
         return Response.status(Response.Status.CREATED).entity(pedido).build();
     }
 

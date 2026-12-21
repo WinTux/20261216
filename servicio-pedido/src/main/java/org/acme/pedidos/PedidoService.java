@@ -20,7 +20,7 @@ public class PedidoService {
     }
 
     public boolean verificarDisponibilidadFallback(String sku, int cantidad) {
-        // Implement fallback logic here
+        // Implement fallback logic here & logs
         return false;
     }
 }

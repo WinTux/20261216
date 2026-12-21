@@ -11,6 +11,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import io.quarkus.logging.Log;
 
 @Path("/api/v1/inventario")
 @Produces(MediaType.APPLICATION_JSON)
@@ -21,12 +22,20 @@ public class InventarioResource {
     @GET
     @Path("/{sku}/disponible")
     public Response disponible(@PathParam("sku") String sku, @QueryParam("cantidad") int cantidad) {
+        Log.infof("Consulta de stock recibida para sku=%s, cantidad=%d.%n", sku, cantidad);
         boolean hay = repository.hayStock(sku, cantidad);
+        if(hay){
+            Log.debugf("Stock suficiente para sku=%s cantidad=%d%n", sku, cantidad);
+        }
+        else{
+            Log.warnf("Stock insuficiente àra sku=%s cantidad=%d", sku, cantidad);
+        }
         return Response.ok(new Disponibilidad(sku, cantidad, hay)).build();
     }
     @POST
     @Transactional
     public Response crearProducto(Producto producto) {
+        Log.infof("Registro de producto sku=%s nombre=%s stock=%d", producto.sku, producto.nombre, producto.stock);
         repository.persist(producto);
         return Response.status(Response.Status.CREATED).entity(producto).build();
     }
