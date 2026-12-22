@@ -115,3 +115,16 @@ docker run -d --name kafka \
   -e KAFKA_NUM_PARTITIONS=1 \
   apache/kafka:4.4.0
 ```
+## Verificando los topics que existen
+```bash
+docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+```
+## Para consumir los mensajes desde consola (durante las pruebas)
+```bash
+docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic pedidos-creados --from-beginning
+```
+## PAra ver la cantidad de particiones del topic
+```bash
+docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic pedidos-creados
+```
+

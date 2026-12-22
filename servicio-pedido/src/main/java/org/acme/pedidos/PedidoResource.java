@@ -20,6 +20,8 @@ import jakarta.ws.rs.core.Response;
 public class PedidoResource {
     @Inject
     PedidoService pedidoService;
+    @Inject
+    PedidoEventPublisher eventPublisher;
 
     @POST
     @Transactional
@@ -31,6 +33,8 @@ public class PedidoResource {
         pedido.fechaCreacion = LocalDateTime.now();
         pedido.persist();
         Log.infof("Pedido creado sku=%s cantidad=%d", pedido.sku, pedido.cantidad);
+        eventPublisher.publicar(new PedidoEventPublisher.PedidoCreadoEvent(pedido.id,pedido.sku,pedido.cantidad));
+        Log.debug("Se llamó a 'publicar' de PedidoEventPublisher");
         return Response.status(Response.Status.CREATED).entity(pedido).build();
     }
 
