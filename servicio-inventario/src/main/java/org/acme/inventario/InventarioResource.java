@@ -12,6 +12,8 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import io.quarkus.logging.Log;
+import io.smallrye.common.annotation.Blocking;
+import io.smallrye.mutiny.Uni;
 
 @Path("/api/v1/inventario")
 @Produces(MediaType.APPLICATION_JSON)
@@ -32,6 +34,13 @@ public class InventarioResource {
         }
         return Response.ok(new Disponibilidad(sku, cantidad, hay)).build();
     }
+    @GET
+    @Path("/{sku}/disponible-reactivo")
+    @Blocking
+    public Uni<Disponibilidad> disponibleReactivo(@PathParam("sku") String sku, @QueryParam("cantidad") int cantidad){
+        return Uni.createFrom().item(() -> repository.hayStock(sku, cantidad))
+          .map(hay -> new Disponibilidad(sku, cantidad, hay));
+    } 
     @POST
     @Transactional
     public Response crearProducto(Producto producto) {

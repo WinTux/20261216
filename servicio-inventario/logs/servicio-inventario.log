@@ -1,4 +1,1 @@
-2026-12-23 19:27:50,929 rusokotron /usr/lib/jvm/jdk-25.0.2-oracle-x64/bin/java[44153] INFO  [org.acm.inv.ActualizadorStock] (vert.x-worker-thread-3) Se consume un mensaje del broker de Kafka: 2-PROD-001-2
-2026-12-23 19:30:48,168 rusokotron /usr/lib/jvm/jdk-25.0.2-oracle-x64/bin/java[44153] INFO  [io.sma.rea.mes.kafka] (smallrye-kafka-consumer-thread-1) SRMSG18224: Executing consumer revoked re-balance listener for group 'servicio-inventario'
-2026-12-23 19:30:48,505 rusokotron /usr/lib/jvm/jdk-25.0.2-oracle-x64/bin/java[44153] INFO  [io.qua.ver.netty-cleanup] (Shutdown thread) Cleaning up Netty InternalThreadLocalMap
-2026-12-23 19:30:48,507 rusokotron /usr/lib/jvm/jdk-25.0.2-oracle-x64/bin/java[44153] INFO  [io.quarkus] (Shutdown thread) servicio-inventario stopped in 0.349s
+2026-12-23 20:00:58,380 rusokotron /usr/lib/jvm/jdk-25.0.2-oracle-x64/bin/java[72577] INFO  [io.quarkus] (Shutdown thread) servicio-inventario stopped in 0.336s
