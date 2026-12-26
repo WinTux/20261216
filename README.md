@@ -123,8 +123,46 @@ docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhos
 ```bash
 docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic pedidos-creados --from-beginning
 ```
-## PAra ver la cantidad de particiones del topic
+## Para ver la cantidad de particiones del topic
 ```bash
 docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic pedidos-creados
 ```
 
+# Enfoque reactivo
+Probando los end-points (de servicio-inventario)
+```bash
+curl -i http://localhost:8085/api/v1/inventario/PROD-002/disponible?cantidad=4
+```
+```bash
+curl -i http://localhost:8085/api/v1/inventario/PROD-002/disponible-reactivo?cantidad=4
+```
+```bash
+curl -i http://localhost:8085/api/v1/inventario/PROD-002/disponible-reactivo-nativo?cantidad=4
+```
+# Pruebas de concurrencia
+## Primera prueba
+```bash
+ab -n 100 -c 10 "http://localhost:8085/api/v1/inventario/PROD-002/disponible-reactivo?cantidad=4"
+```
+## Segunda prueba: aumentando la concurrencia
+```bash
+ab -n 500 -c 10 "http://localhost:8085/api/v1/inventario/PROD-002/disponible-reactivo?cantidad=4"
+```
+```bash
+ab -n 1000 -c 50 "http://localhost:8085/api/v1/inventario/PROD-002/disponible-reactivo?cantidad=4"
+```
+```bash
+ab -n 2000 -c 100 "http://localhost:8085/api/v1/inventario/PROD-002/disponible-reactivo?cantidad=4"
+```
+## Tercera prueba: Observar Quarkus mientras recibe las solicitudes
+Viendo rendimiento de CPU, Mem. RAM y los hilos de ejeucción mediante htop o btop.
+## Cuarta prueba:
+```bash
+ab -n 500 -c 10 "http://localhost:8085/api/v1/inventario/PROD-002/disponible?cantidad=4"
+```
+```bash
+ab -n 1000 -c 50 "http://localhost:8085/api/v1/inventario/PROD-002/disponible?cantidad=4"
+```
+```bash
+ab -n 2000 -c 100 "http://localhost:8085/api/v1/inventario/PROD-002/disponible?cantidad=4"
+```

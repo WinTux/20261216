@@ -11,6 +11,10 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+import org.acme.inventario.InventarioResource.Disponibilidad;
+
+import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.quarkus.logging.Log;
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Uni;
@@ -21,6 +25,8 @@ import io.smallrye.mutiny.Uni;
 public class InventarioResource {
     @Inject
     ProductoRepository repository;
+    @Inject
+    ProductoReactiveRepository reactiveRepository;
     @GET
     @Path("/{sku}/disponible")
     public Response disponible(@PathParam("sku") String sku, @QueryParam("cantidad") int cantidad) {
@@ -40,7 +46,13 @@ public class InventarioResource {
     public Uni<Disponibilidad> disponibleReactivo(@PathParam("sku") String sku, @QueryParam("cantidad") int cantidad){
         return Uni.createFrom().item(() -> repository.hayStock(sku, cantidad))
           .map(hay -> new Disponibilidad(sku, cantidad, hay));
-    } 
+    }
+    @GET
+    @Path("/{sku}/disponible-reactivo-nativo")
+    public Uni<Disponibilidad> disponibleReactivoNativo(@PathParam("sku") String sku, @QueryParam("cantidad") int cantidad){
+        return reactiveRepository.hayStock(sku, cantidad)
+          .map(hay -> new Disponibilidad(sku, cantidad, hay));
+    }
     @POST
     @Transactional
     public Response crearProducto(Producto producto) {
@@ -48,7 +60,18 @@ public class InventarioResource {
         repository.persist(producto);
         return Response.status(Response.Status.CREATED).entity(producto).build();
     }
-
+    @POST
+    @Path("/r")
+    @WithTransaction
+    public Uni<Response> crearProductoReactivo(Producto producto) {
+        Log.infof("Registro de producto en modo reactivo sku=%s nombre=%s stock=%d", producto.sku, producto.nombre, producto.stock);
+        return reactiveRepository.persist(producto)
+          .replaceWith(
+            Response.status(Response.Status.CREATED)
+              .entity(producto)
+              .build()
+          );
+    }
     public record Disponibilidad(String sku, int cantidad, boolean disponible) {
     }
 }
