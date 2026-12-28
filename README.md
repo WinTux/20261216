@@ -166,3 +166,6 @@ ab -n 1000 -c 50 "http://localhost:8085/api/v1/inventario/PROD-002/disponible?ca
 ```bash
 ab -n 2000 -c 100 "http://localhost:8085/api/v1/inventario/PROD-002/disponible?cantidad=4"
 ```
+
+# Para producción
+Debes copiar el archivo .enc.ejemplo y renombvrarlo como .env agregando tus credenciales reales.
