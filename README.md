@@ -191,3 +191,11 @@ docker run -i --rm \
   inventario-native:v1
 ```
 Donde se debe modificar el nombre de la red por el que aparece tras ejecutar `docker network ls` e identificar la red de los servicios (postgres y kafka).
+
+# Health checks
+
+Tras instalar la dependencia quarkus-smallrye-health, Quarkus ya agrega los endpoints siguientes
+```bash
+http://localhost:8086/q/health/live
+http://localhost:8086/q/health/ready
+```
