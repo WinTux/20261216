@@ -78,6 +78,32 @@ services:
       - ./logs:/work/logs
     networks:
       - inventario-network
+  pedido:
+    build:
+      context: ./servicio-pedido
+      dockerfile: src/main/docker/Dockerfile.jvm
+    image: pedido-jvm
+    container_name: pedido
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      QUARKUS_PROFILE: prod
+      # PostgreSQL
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_URL: jdbc:postgresql://postgres:5432/pedidos
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      inventario:
+        condition: service_started
+    volumes:
+      - ./logs:/deployments/logs
+    networks:
+      - inventario-network
 volumes:
   postgres_data:
   kafka_data:

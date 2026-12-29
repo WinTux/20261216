@@ -169,3 +169,25 @@ ab -n 2000 -c 100 "http://localhost:8085/api/v1/inventario/PROD-002/disponible?c
 
 # Para producción
 Debes copiar el archivo .enc.ejemplo y renombvrarlo como .env agregando tus credenciales reales.
+
+# Compilando en modo native
+Creando la imagen
+```bahs
+docker build -f src/main/docker/Dockerfile.native -t inventario-native:v1 .
+```
+
+Levantando un contenedor
+```bash
+docker run -i --rm \
+  --name inventario-native \
+  --network inventario-network \
+  -p 8085:8085 \
+  -e QUARKUS_PROFILE=prod \
+  -e DB_USER=usuario_racoon \
+  -e DB_PASSWORD=Mapache+123 \
+  -e DB_URL=jdbc:postgresql://postgres:5432/inventario \
+  -e DB_URL_REACTIVE=postgresql://postgres:5432/inventario \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:9094 \
+  inventario-native:v1
+```
+Donde se debe modificar el nombre de la red por el que aparece tras ejecutar `docker network ls` e identificar la red de los servicios (postgres y kafka).
